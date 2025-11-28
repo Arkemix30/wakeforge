@@ -1,0 +1,63 @@
+{
+    "design_system_profile": {
+      "meta": {
+        "app_type": "Productivity / Alarm Clock",
+        "visual_theme": "Dark Mode / High Contrast",
+        "vibe": "Aggressive, Motivational, Sleek, Gamified",
+        "design_philosophy": "Function-first with bold accent colors to induce urgency and clarity."
+      },
+      "color_palette": {
+        "backgrounds": {
+          "app_bg": "#000000",
+          "surface_card": "#121212",
+          "surface_elevated": "#1C1C1E",
+          "modal_overlay": "rgba(0, 0, 0, 0.8)"
+        },
+        "primary": {
+          "action_red": "#FF2D35",
+          "action_red_gradient_start": "#FF3B30",
+          "action_red_gradient_end": "#FF2D55",
+          "action_hover": "#D6242C"
+        },
+        "secondary": {
+          "accent_yellow": "#FFD700",
+          "accent_orange": "#FF9500",
+          "accent_green": "#00C853",
+          "accent_blue": "#007AFF"
+        },
+        "text": {
+          "primary": "#FFFFFF",
+          "secondary": "#8E8E93",
+          "tertiary": "#48484A",
+          "inverse": "#FFFFFF"
+        },
+        "functional": {
+          "success": "#00C853",
+          "error": "#FF3B30",
+          "warning": "#FFCC00",
+          "inactive_toggle": "#39393D",
+          "active_toggle": "#FF3B30"
+        }
+      },
+      "typography": {
+        "font_family": "System Sans-serif (SF Pro Display / Roboto)",
+        "hierarchy": {
+          "display_huge": { "size": "48px", "weight": "500", "usage": "Main countdown timer or alarm time display" },
+          "heading_1": { "size": "28px", "weight": "700", "usage": "Feature titles, Onboarding headers" },
+          "heading_2": { "size": "20px", "weight": "600", "usage": "Card titles, Section headers" },
+          "body_main": { "size": "16px", "weight": "400", "usage": "Standard text" },
+          "caption": { "size": "12px", "weight": "500", "text_transform": "uppercase", "usage": "Labels" }
+        }
+      },
+      "layout_structure": {
+        "spacing": { "screen_padding": "16px", "card_padding": "16px", "element_gap": "12px" },
+        "border_radius": { "card": "16px", "button": "24px", "input": "12px" }
+      },
+      "components": {
+        "buttons": {
+          "primary": { "background": "var(--primary-action-red)", "text_color": "#FFFFFF", "border_radius": "24px" },
+          "secondary": { "background": "var(--surface-elevated)", "border": "1px solid var(--text-tertiary)" }
+        }
+      }
+    }
+  }

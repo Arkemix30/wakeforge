@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  expo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wakeforge-expo
+    ports:
+      - "8081:8081"  # Metro bundler
+      - "19000:19000" # Expo
+      - "19001:19001" # Expo
+      - "19002:19002" # Expo
+    volumes:
+      # Mount project directory for hot reload
+      - .:/app
+      - /app/node_modules
+      - /app/.expo
+    environment:
+      - EXPO_USE_FAST_REFRESH=true
+      - EXPO_NO_DOTENV=1
+      - NODE_ENV=development
+    stdin_open: true
+    tty: true
+    networks:
+      - expo-network
+
+networks:
+  expo-network:
+    driver: bridge
+

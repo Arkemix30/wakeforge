@@ -1,98 +1,156 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, FlatList } from 'react-native';
+import { router } from 'expo-router';
+import { MotiView } from 'moti';
+import { Ionicons } from '@expo/vector-icons';
+import { useAlarmStore } from '@/store/alarmStore';
+import { AnimatedCard } from '@/components/animated/AnimatedCard';
+import { Toggle } from '@/components/ui/Toggle';
+import { formatAlarmTime, formatRepeatPattern } from '@/utils/alarm';
+import { TaskType } from '@/types';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const TASK_ICONS: Record<TaskType, string> = {
+  [TaskType.MATH]: 'calculator',
+  [TaskType.PUZZLE]: 'grid',
+  [TaskType.SHAKE]: 'fitness',
+};
 
-export default function HomeScreen() {
+export default function AlarmListScreen() {
+  const { alarms, isLoading, fetchAlarms, toggleAlarm } = useAlarmStore();
+
+  useEffect(() => {
+    fetchAlarms();
+  }, []);
+
+  const handleCreateAlarm = () => {
+    router.push('/alarm/create');
+  };
+
+  const handleEditAlarm = (alarmId: string) => {
+    router.push(`/alarm/${alarmId}/edit`);
+  };
+
+  if (isLoading) {
+    return (
+      <SafeAreaView className="flex-1 bg-app-bg">
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-body-main text-text-secondary">Loading alarms...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (alarms.length === 0) {
+    return (
+      <SafeAreaView className="flex-1 bg-app-bg">
+        <View className="flex-1 items-center justify-center px-screen-padding">
+          <MotiView
+            from={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: 'timing', duration: 400 }}
+            className="items-center mb-8"
+          >
+            <Ionicons name="alarm-outline" size={80} color="#8E8E93" />
+            <Text className="text-heading-1 text-text-primary text-center mt-6 mb-2">
+              No Alarms Yet
+            </Text>
+            <Text className="text-body-main text-text-secondary text-center">
+              Create your first alarm to start waking up on time.
+            </Text>
+          </MotiView>
+          
+          <MotiView
+            from={{ opacity: 0, translateY: 20 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={{ type: 'timing', duration: 400, delay: 200 }}
+          >
+            <TouchableOpacity
+              onPress={handleCreateAlarm}
+              className="bg-action-red rounded-button px-8 py-4"
+              activeOpacity={0.8}
+            >
+              <Text className="text-body-main text-white font-semibold">
+                Create Alarm
+              </Text>
+            </TouchableOpacity>
+          </MotiView>
+        </View>
+        
+        <TouchableOpacity
+          onPress={handleCreateAlarm}
+          className="absolute bottom-8 right-8 w-16 h-16 bg-action-red rounded-full items-center justify-center shadow-lg"
+          activeOpacity={0.8}
+        >
+          <Ionicons name="add" size={32} color="#FFFFFF" />
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView className="flex-1 bg-app-bg">
+      <ScrollView className="flex-1 px-screen-padding">
+        <View className="py-4">
+          <MotiView
+            from={{ opacity: 0, translateY: -20 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={{ type: 'timing', duration: 400 }}
+          >
+            <Text className="text-heading-1 text-text-primary font-bold mb-6">
+              Alarms
+            </Text>
+          </MotiView>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          {alarms.map((alarm, index) => (
+            <AnimatedCard
+              key={alarm.id}
+              variant="elevated"
+              index={index}
+              style={{ marginBottom: 12 }}
+            >
+              <TouchableOpacity
+                onPress={() => handleEditAlarm(alarm.id)}
+                activeOpacity={0.7}
+              >
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-1">
+                    <View className="flex-row items-center mb-2">
+                      <Text className="text-display-huge text-text-primary font-medium mr-3">
+                        {formatAlarmTime(alarm.time)}
+                      </Text>
+                      <Ionicons
+                        name={TASK_ICONS[alarm.taskType] as any}
+                        size={24}
+                        color="#FF2D35"
+                      />
+                    </View>
+                    {alarm.label && (
+                      <Text className="text-heading-2 text-text-primary mb-1">
+                        {alarm.label}
+                      </Text>
+                    )}
+                    <Text className="text-body-main text-text-secondary">
+                      {formatRepeatPattern(alarm.repeatPattern)}
+                    </Text>
+                  </View>
+                  <Toggle
+                    value={alarm.enabled}
+                    onValueChange={() => toggleAlarm(alarm.id)}
+                  />
+                </View>
+              </TouchableOpacity>
+            </AnimatedCard>
+          ))}
+        </View>
+      </ScrollView>
+
+      <TouchableOpacity
+        onPress={handleCreateAlarm}
+        className="absolute bottom-8 right-8 w-16 h-16 bg-action-red rounded-full items-center justify-center shadow-lg"
+        activeOpacity={0.8}
+      >
+        <Ionicons name="add" size={32} color="#FFFFFF" />
+      </TouchableOpacity>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
